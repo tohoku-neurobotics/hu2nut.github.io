@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link rel="stylesheet" href="main.css">
+      <link rel="icon" type="image/png" href="assets/hu2nut_icon.png">
+      <title>HU2NUT</title>
+  </head>
+  <body>
+
+
+    <div id="title_slide">
+        <div class="title_left">
+            <h1>HU2NUT: Human-Aware Humanoid Navigation Over Uneven Terrain <br> via Hierarchical Deep Reinforcement Learning</h1>
+
+
+            <div class="box alt">
+              <div class="row uniform">
+                <div class="2u">
+                  <a href="https://www.weizhu996.com/">
+                    <span class="image fit"><img src="assets/author_photo/weizhu.png" alt="Wei Zhu" /></span>Wei Zhu<sup>1</sup>
+                  </a>
+                </div>
+                <div class="2u">
+                  <span class="image fit"><img src="assets/author_photo/zhongkai_gu.png" alt="Zhongkai Gu" /></span>Zhongkai Gu<sup>1</sup>
+                </div>
+                <div class="2u">
+                  <a href="https://titoirfan.github.io/">
+                    <span class="image fit"><img src="assets/author_photo/tito.jpg" alt="Irfan Tito Kurniawan" /></span>Irfan Tito Kurniawan<sup>1</sup>
+                  </a>
+                </div>
+                <div class="2u">
+                  <a href="https://scholar.google.com/citations?user=2VmKkUkAAAAJ&hl=en&oi=ao">
+                    <span class="image fit"><img src="assets/author_photo/hayashibe.jpeg" alt="Mitsuhiro Hayashibe" /></span>Mitsuhiro Hayashibe<sup>1</sup>
+                  </a>
+                </div>
+              </div>
+          </div>
+
+            <div class="gatech">
+                <p><sup>1</sup>Tohoku University</p>
+            </div>
+            <div class="button-container">
+                <!-- TODO: add the paper link (arXiv / IEEE) when available -->
+                <a href="#" class="button">Paper (coming soon)</a>
+                <a href="https://github.com/tohoku-neurobotics/hu2nav" class="button">Code</a>
+            </div>
+
+            <br>
+
+            <div id="abstract" class="grid-container">
+                <p>
+                  This article introduces HU2NUT, a hierarchical deep reinforcement learning (H-DRL) framework for HUman-aware HUmanoid Navigation over Uneven Terrain. Conventional humanoid navigation frameworks plan motions on simplified robot models and neglect the low-level whole-body dynamics and the roughness of the terrain. Moreover, low-level locomotion controllers trained with pure DRL tend to produce unnatural gaits, and dynamic interactions with humans further complicate humanoid navigation. To address these challenges, we propose a two-stage training framework comprising four learning pipelines. In the first stage, the low-level and high-level policies are trained separately. A low-level teacher policy is trained with imitation-based DRL, in which privileged terrain information and human motion primitives (MPs) guide the locomotion; for real-world deployment, a student policy that uses only onboard sensing is then distilled from the teacher. In parallel, a high-level navigation policy is trained directly on sequential LiDAR scans, which improves both its navigation performance and its sim-to-real transferability. In the second stage, we extend the navigation policy with the states of the student policy and train it on the full-body humanoid model in uneven, human-populated environments. Extensive benchmarks demonstrate the effectiveness of each policy, and hardware experiments on a Unitree G1 humanoid confirm the sim-to-real transferability.
+                </p>
+            </div>
+        </div>
+    </div>
+    <hr class="rounded">
+
+    <div id="overview">
+
+        <h1>HU2NUT framework</h1>
+
+        <p>
+          HU2NUT unifies human-aware navigation and terrain-adaptive locomotion through two-stage training. In the first stage, a privileged teacher locomotion policy is trained with imitation-based DRL, guided by human motion primitives and explicit terrain observations, and is then distilled into a student policy that relies only on onboard sensing. In parallel, a high-level navigation policy maps temporal sequences of raw LiDAR scans directly to velocity commands for a simplified differential-drive model. In the second stage, the navigation policy is extended with the student's proprioceptive states and implicit terrain features, together with a fall penalty, and is retrained on the full-body Unitree G1 model in uneven, human-populated environments.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <img src="assets/overall_framework.png" alt="HU2NUT overall framework" style="width: 100%; max-width: 1000px; height: auto;">
+        </div>
+
+        <h1>Low-level locomotion in Isaac Sim</h1>
+        <p>
+          The imitation-based walk and run students track forward velocities up to 1.0 m/s and yaw rates up to 1.0 rad/s over rough terrain, although the human references contain only straight flat-ground motion. The walk gait reaches a cost of transport of 0.389 &mdash; up to 60% less energy than pure-RL controllers &mdash; and the yaw-rate tracking error is 45&ndash;80% lower than that of other imitation-based DRL frameworks.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/cOXdyo4q2ck?autoplay=1&mute=1"
+            frameborder="0"
+            allow="autoplay; encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>High-level human-aware navigation</h1>
+        <p>
+          The navigation policy maps six stacked LiDAR scans directly to velocity commands, with no human tracking or motion prediction. Over 500 random trials it reaches a 99.4% success rate &mdash; the highest among 11 reactive, model-based and DRL baselines &mdash; with an inference time of 0.2 ms. In unseen cluttered scenes with up to nine pedestrians it keeps 97.2% zero-shot (DWA: 94.2%) and reaches 98.6% after retraining.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/Er6YENQrPaA"
+            frameborder="0"
+            allow="encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>Unified humanoid navigation in Isaac Sim</h1>
+        <p>
+          The unified policies are trained on the full G1 model on uneven terrain among moving pedestrians. They reach 97.3% (run gait) and 97.0% (walk gait) success over three seeds of 500 trials each &mdash; 1.6&ndash;2.3 percentage points above their decoupled counterparts and 7.1&ndash;7.5 points above a DWA planner tracking the same gaits.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/WZjSNgLyLZI"
+            frameborder="0"
+            allow="encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>Failure analysis</h1>
+        <p>
+          Every remaining robot&ndash;pedestrian collision is classified by the motion of the two agents at contact. Head-on and crossing conflicts, which a planner is primarily designed to prevent, are almost absent; pedestrian-into-robot contacts and grazes dominate (24 of 37 for the run policy), and about half of all contacts occur on the robot's rear half, where the slower robot cannot outrun approaching pedestrians.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/6BmDEQXEv2o"
+            frameborder="0"
+            allow="encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>Hardware: long-duration stress test</h1>
+        <p>
+          The real G1 navigates among simulated pedestrians and virtual obstacles with the walk gait: 73 episodes in 61 minutes, 72 of 73 goals reached, and zero falls in all 138 episodes over two days, with the locomotion controller running continuously for about an hour per session.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/bmgTWvcjjrU"
+            frameborder="0"
+            allow="encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>Hardware: corridor navigation among real crowds</h1>
+        <p>
+          Zero-shot deployment in a 2.0 m indoor corridor and a 2.2 m outdoor corridor among real crowds: all 27 goals reached over 221 m, with the outdoor runs entirely contact-free.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/wjEKKyGFEsQ"
+            frameborder="0"
+            allow="encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>Hardware: cafeteria entrance among real crowds</h1>
+        <p>
+          A 3.6 m shuttle corridor at a cafeteria entrance during busy hours: 20 of 20 legs completed without rebooting the robot, with up to 21 detected objects at once &mdash; far beyond the at most 5 seen in training.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/K7n38i6FIHc"
+            frameborder="0"
+            allow="encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>Hardware: run gait over 5 cm ramps</h1>
+        <p>
+          The same navigation policy as at the cafeteria entrance, paired with the run-gait student, shuttles over 5 cm ramps that the perception cannot see: 14 of 14 goals over 115 m with zero falls, relying on the locomotion policy alone to absorb the unseen terrain.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/jiMTEqAlxEg"
+            frameborder="0"
+            allow="encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>Hardware: more demonstrations on uneven outdoor terrain</h1>
+        <p>
+          Qualitative run-gait demonstrations on a grassy slope and a stepping-stone path among people.
+        </p>
+
+        <div style="display: flex; justify-content: center;">
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/BF_ET9OG2nU"
+            frameborder="0"
+            allow="encrypted-media"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <h1>BibTeX</h1>
+         <p class="bibtex">
+            @article{zhu2026hu2nut,<br>
+            &nbsp;&nbsp;title={HU2NUT: Human-Aware Humanoid Navigation Over Uneven Terrain via Hierarchical Deep Reinforcement Learning},<br>
+            &nbsp;&nbsp;author={Wei Zhu and Zhongkai Gu and Irfan Tito Kurniawan and Mitsuhiro Hayashibe},<br>
+            &nbsp;&nbsp;year={2026},<br>
+            }
+        </p>
+
+
+
+
+        <div class="footer">
+          <p>This website was developed based on <a href="https://github.com/learning-humanoid-locomotion/learning-humanoid-locomotion.github.io" target="_blank">learning-humanoid-locomotion</a></p>
+      </div>
+
+    </div>
+  </body>
+
+</html>
