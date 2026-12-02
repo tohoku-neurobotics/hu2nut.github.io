@@ -54,7 +54,7 @@
 
             <div id="abstract" class="grid-container">
                 <p>
-                  This article introduces HU2NUT, a hierarchical deep reinforcement learning (H-DRL) framework for HUman-aware HUmanoid Navigation over Uneven Terrain. Conventional humanoid navigation frameworks plan motions on simplified robot models and neglect the low-level whole-body dynamics and the roughness of the terrain. Moreover, low-level locomotion controllers trained with pure DRL tend to produce unnatural gaits, and dynamic interactions with humans further complicate humanoid navigation. To address these challenges, we propose a two-stage training framework comprising four learning pipelines. In the first stage, the low-level and high-level policies are trained separately. A low-level teacher policy is trained with imitation-based DRL, in which privileged terrain information and human motion primitives (MPs) guide the locomotion; for real-world deployment, a student policy that uses only onboard sensing is then distilled from the teacher. In parallel, a high-level navigation policy is trained directly on sequential LiDAR scans, which improves both its navigation performance and its sim-to-real transferability. In the second stage, we extend the navigation policy with the states of the student policy and train it on the full-body humanoid model in uneven, human-populated environments. Extensive benchmarks demonstrate the effectiveness of each policy, and hardware experiments on a Unitree G1 humanoid confirm the sim-to-real transferability.
+                  This article introduces HU2NUT, a hierarchical deep reinforcement learning (H-DRL) framework for HUman-aware HUmanoid Navigation over Uneven Terrain. Conventional humanoid navigation frameworks plan motions on simplified robot models, neglecting the low-level whole-body dynamics and the roughness of the terrain, while locomotion controllers trained with pure DRL tend to produce unnatural gaits. We propose a two-stage training framework comprising four learning pipelines. In the first stage, a low-level teacher policy is trained with imitation-based DRL, in which privileged terrain information and human motion primitives (MPs) guide the locomotion, and a student policy that uses only onboard sensing is distilled from it for real-world deployment; in parallel, a high-level navigation policy is trained directly on sequential LiDAR scans, which improves both its navigation performance and its sim-to-real transferability. In the second stage, we extend the navigation policy with the states of the student policy and train it on the full-body humanoid model in uneven, human-populated environments. Extensive benchmarks demonstrate the effectiveness of each policy, and hardware experiments on a Unitree G1 humanoid confirm the sim-to-real transferability.
                 </p>
             </div>
         </div>
@@ -79,7 +79,7 @@
         <h1>HU2NUT framework</h1>
 
         <p>
-          HU2NUT unifies human-aware navigation and terrain-adaptive locomotion through two-stage training. In the first stage, a privileged teacher locomotion policy is trained with imitation-based DRL, guided by human motion primitives and explicit terrain observations, and is then distilled into a student policy that relies only on onboard sensing. In parallel, a high-level navigation policy maps temporal sequences of raw LiDAR scans directly to velocity commands for a simplified differential-drive model. In the second stage, the navigation policy is extended with the student's proprioceptive states and implicit terrain features, together with a fall penalty, and is retrained on the full-body Unitree G1 model in uneven, human-populated environments.
+          HU2NUT unifies human-aware navigation and terrain-adaptive locomotion through two-stage training. In the first stage, a privileged teacher locomotion policy is trained with imitation-based DRL, guided by human motion primitives and explicit terrain observations, and is then distilled into a student policy that relies only on onboard sensing. In parallel, a high-level navigation policy maps temporal sequences of raw LiDAR scans directly to velocity commands for a simplified differential-drive model. In the second stage, the navigation policy is extended with the student's proprioceptive states and implicit terrain features, together with a fall penalty, and is trained on the full-body Unitree G1 model in uneven, human-populated environments.
         </p>
 
         <div style="display: flex; justify-content: center;">
@@ -104,7 +104,7 @@
 
         <h1>High-level human-aware navigation</h1>
         <p>
-          The navigation policy maps six stacked LiDAR scans directly to velocity commands, with no human tracking or motion prediction. Over 500 random trials it reaches a 99.4% success rate &mdash; the highest among 11 reactive, model-based and DRL baselines &mdash; with an inference time of 0.2 ms. In unseen cluttered scenes with up to nine pedestrians it keeps 97.2% zero-shot (DWA: 94.2%) and reaches 98.6% after retraining.
+          The navigation policy maps six stacked LiDAR scans directly to velocity commands, with no human tracking or motion prediction. Over 500 random trials it reaches a 99.4% success rate &mdash; at least 6.6 percentage points above 11 reactive, model-based and DRL baselines &mdash; with an inference time of 0.2 ms. In unseen cluttered scenes with up to nine pedestrians it keeps 97.2% zero-shot (DWA: 94.2%) and reaches 98.6% after retraining.
         </p>
 
         <div style="display: flex; justify-content: center;">
@@ -120,7 +120,7 @@
 
         <h1>Unified humanoid navigation in Isaac Sim</h1>
         <p>
-          The unified policies are trained on the full G1 model on uneven terrain among moving pedestrians. They reach 97.3% (run gait) and 97.0% (walk gait) success over three seeds of 500 trials each &mdash; 1.6&ndash;2.3 percentage points above their decoupled counterparts and 7.1&ndash;7.5 points above a DWA planner tracking the same gaits.
+          The unified policies are trained on the full G1 model on uneven terrain among moving pedestrians. They reach 97.3% (run gait) and 97.0% (walk gait) success over three seeds of 500 trials each &mdash; 1.6&ndash;2.3 percentage points above their decoupled counterparts and 7.1&ndash;7.5 points above a DWA planner tracking the same gaits. They also approach pedestrians least threateningly: they are on a collision course with a pedestrian in only 2.55&ndash;2.62% of planning steps, against 3.40&ndash;4.82% for the decoupled, DWA and DSRNN baselines.
         </p>
 
         <div style="display: flex; justify-content: center;">
@@ -136,7 +136,7 @@
 
         <h1>Failure analysis</h1>
         <p>
-          Every remaining robot&ndash;pedestrian collision is classified by the motion of the two agents at contact. Head-on and crossing conflicts, which a planner is primarily designed to prevent, are almost absent; pedestrian-into-robot contacts and grazes dominate (24 of 37 for the run policy), and about half of all contacts occur on the robot's rear half, where the slower robot cannot outrun approaching pedestrians.
+          Every remaining robot&ndash;pedestrian collision is classified by the motion of the two agents at contact. Head-on and crossing conflicts, which a planner is primarily designed to prevent, are almost absent; pedestrian-into-robot contacts and grazes dominate (24 of 37 for the run policy, 25 of 33 for the walk policy), and about half of all contacts occur on the robot's rear half, where the slower robot cannot outrun approaching pedestrians. The walk gait's specific failure is the fall: 8 contact-free trips while turning on the uneven terrain, versus none for the run gait.
         </p>
 
         <div style="display: flex; justify-content: center;">
