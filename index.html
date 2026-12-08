@@ -54,7 +54,7 @@
 
             <div id="abstract" class="grid-container">
                 <p>
-                  This article introduces HU2NUT, a hierarchical deep reinforcement learning (H-DRL) framework for HUman-aware HUmanoid Navigation over Uneven Terrain. Conventional humanoid navigation frameworks plan motions on simplified robot models, neglecting the low-level whole-body dynamics and the roughness of the terrain, while locomotion controllers trained with pure DRL tend to produce unnatural gaits. We propose a two-stage training framework comprising four learning pipelines. In the first stage, a low-level teacher policy is trained with imitation-based DRL, in which privileged terrain information and human motion primitives (MPs) guide the locomotion, and a student policy that uses only onboard sensing is distilled from it for real-world deployment; in parallel, a high-level navigation policy is trained directly on sequential LiDAR scans, which improves both its navigation performance and its sim-to-real transferability. In the second stage, we extend the navigation policy with the states of the student policy and train it on the full-body humanoid model in uneven, human-populated environments. Extensive benchmarks demonstrate the effectiveness of each policy, and hardware experiments on a Unitree G1 humanoid confirm the sim-to-real transferability.
+                  This article introduces HU2NUT, a hierarchical deep reinforcement learning (H-DRL) framework for HUman-aware HUmanoid Navigation over Uneven Terrain. Conventional humanoid navigation frameworks plan motions on simplified robot models, neglecting the low-level whole-body dynamics and the roughness of the terrain, while locomotion controllers trained with pure DRL tend to produce unnatural gaits. We propose a two-stage training framework comprising four learning pipelines. In the first stage, a low-level locomotion teacher policy is trained with imitation-based DRL, in which privileged terrain information and human motion primitives (MPs) guide the locomotion, and a student policy that uses only proprioceptive observation is distilled from it for real-world deployment; in parallel, a high-level navigation policy is trained directly on sequential LiDAR scans, which improves both its navigation performance and its sim-to-real transferability thanks to the simplified perception in the real world. In the second stage, we extend the navigation policy with the states of the student policy and train it on the full-body humanoid model in uneven, human-populated environments. Extensive benchmarks demonstrate the effectiveness of each policy, and hardware experiments on a Unitree G1 humanoid confirm the sim-to-real transferability.
                 </p>
             </div>
         </div>
@@ -118,9 +118,13 @@
           </iframe>
         </div>
 
+        <div style="display: flex; justify-content: center;">
+          <img src="assets/generalization_snapshots.png" alt="Three unseen crowded scenarios: our policy versus DWA" style="width: 100%; max-width: 900px; height: auto; margin-top: 20px;">
+        </div>
+
         <h1>Unified humanoid navigation in Isaac Sim</h1>
         <p>
-          The unified policies are trained on the full G1 model on uneven terrain among moving pedestrians. They reach 97.3% (run gait) and 97.0% (walk gait) success over three seeds of 500 trials each &mdash; 1.6&ndash;2.3 percentage points above their decoupled counterparts and 7.1&ndash;7.5 points above a DWA planner tracking the same gaits. They also approach pedestrians least threateningly: they are on a collision course with a pedestrian in only 2.55&ndash;2.62% of planning steps, against 3.40&ndash;4.82% for the decoupled, DWA and DSRNN baselines.
+          The unified policies are trained on the full G1 model on uneven terrain among moving pedestrians. They reach 97.3% (run gait) and 97.0% (walk gait) success over three seeds of 500 trials each &mdash; 1.6&ndash;2.3 percentage points above their decoupled counterparts and 7.1&ndash;7.5 points above a DWA planner tracking the same gaits. They also approach pedestrians least threateningly: they are on a collision course with a pedestrian in only 2.55&ndash;2.62% of planning steps, against 3.40&ndash;4.82% for the decoupled, DWA and DSRNN baselines. Input ablations trained in the same coupled simulation but deprived of the locomotion-state inputs stay at the decoupled level and still fall, attributing the unified gain to the integration of the low-level states rather than to the exposure to the physics during training.
         </p>
 
         <div style="display: flex; justify-content: center;">
@@ -148,6 +152,10 @@
             allow="autoplay; encrypted-media"
             allowfullscreen>
           </iframe>
+        </div>
+
+        <div style="display: flex; justify-content: center;">
+          <img src="assets/failure_cases.png" alt="The five types of robot-pedestrian collisions" style="width: 100%; max-width: 1000px; height: auto; margin-top: 20px;">
         </div>
 
         <h1>Hardware: long-duration stress test</h1>
@@ -182,6 +190,10 @@
           </iframe>
         </div>
 
+        <div style="display: flex; justify-content: center;">
+          <img src="assets/fig_real_corridor_paths.png" alt="Top view of the three corridors with all robot trajectories" style="width: 100%; max-width: 1000px; height: auto; margin-top: 20px;">
+        </div>
+
         <h1>Hardware: cafeteria entrance among real crowds</h1>
         <p>
           A 3.6 m shuttle corridor at a cafeteria entrance during busy hours: 20 of 20 legs completed without rebooting the robot, with up to 21 detected objects at once &mdash; far beyond the at most 5 seen in training.
@@ -212,6 +224,10 @@
             allow="autoplay; encrypted-media"
             allowfullscreen>
           </iframe>
+        </div>
+
+        <div style="display: flex; justify-content: center;">
+          <img src="assets/fig_real_run_shuttle.png" alt="Shuttle navigation with the run gait in a meeting room" style="width: 100%; max-width: 1000px; height: auto; margin-top: 20px;">
         </div>
 
         <h1>Hardware: more demonstrations on uneven outdoor terrain</h1>
